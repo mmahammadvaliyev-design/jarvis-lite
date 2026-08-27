@@ -4,6 +4,7 @@ import Today from "./screens/Today";
 import Add from "./screens/Add";
 import Money from "./screens/Money";
 import Stats from "./screens/Stats";
+import Tour from "./screens/Tour";
 import Settings from "./screens/Settings";
 import { getProfile } from "./db";
 import { PUSH_CONFIGURED } from "./config";
@@ -20,6 +21,7 @@ const TABS = [
   { to: "/add", ico: "✍️", label: "Добавить", end: false },
   { to: "/budget", ico: "💰", label: "Бюджет", end: false },
   { to: "/stats", ico: "📊", label: "Прогресс", end: false },
+  { to: "/tour", ico: "🌐", label: "Тур", end: false },
   { to: "/settings", ico: "⚙️", label: "Настройки", end: false },
 ];
 
@@ -51,6 +53,7 @@ export default function App() {
           <Route path="/add" element={<Add />} />
           <Route path="/budget" element={<Money />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/tour" element={<Tour />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
       </div>

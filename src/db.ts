@@ -105,6 +105,32 @@ export interface HabitDone {
 // Рубежи для стрика: после каждого — новая цель.
 export const STREAK_MILESTONES = [7, 14, 30, 50, 100, 150, 200, 365];
 
+// ── 360°-тур ──────────────────────────────────────────────────────
+// Точка перехода на панораме: направление (углы) + куда ведёт.
+export interface PanoHotspot {
+  id: string;
+  yaw: number; // радианы
+  pitch: number; // радианы
+  label: string;
+  targetId: string | null; // id сцены, куда переходим (null — просто подпись)
+}
+
+// Одна панорама тура. Картинка лежит прямо в базе, как Blob, — тур работает офлайн.
+export interface PanoScene {
+  id: string;
+  title: string;
+  image: Blob;
+  thumb: Blob;
+  width: number;
+  height: number;
+  order: number;
+  yaw: number; // стартовый вид
+  pitch: number;
+  fov: number;
+  hotspots: PanoHotspot[];
+  createdAt: string;
+}
+
 // Построенный план дня, привязанный к дате.
 export interface PlanRecord extends DayPlan {
   date: string; // "YYYY-MM-DD" — первичный ключ
@@ -181,6 +207,7 @@ class JarvisDB extends Dexie {
   wins!: Table<Win, string>;
   habits!: Table<Habit, string>;
   habitDone!: Table<HabitDone, string>;
+  panoScenes!: Table<PanoScene, string>;
 
   constructor() {
     super("jarvis-lite");
@@ -203,10 +230,15 @@ class JarvisDB extends Dexie {
       habits: "id, createdAt",
       habitDone: "id, habitId, date",
     });
+    // v5: панорамы 360°-тура (картинки хранятся Blob'ами прямо здесь).
+    this.version(5).stores({
+      panoScenes: "id, order",
+    });
   }
 }
 
 // Таблицы, которые относятся к «данным дня» (для демо-режима — снапшот/восстановление).
+// Панорамы сюда не входят: тур — не данные дня, демо-режим его не трогает.
 export const DATA_TABLES = ["tasks", "seen", "plans", "txns", "wins", "habits", "habitDone"] as const;
 
 export const db = new JarvisDB();
